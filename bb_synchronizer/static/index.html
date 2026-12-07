@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>课程同步 · Blackboard</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="shell topbar-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>Blackboard <span class="brand-secondary">同步</span></span>
+        </div>
+        <div id="connection" class="connection" data-state="idle" role="status">
+          <span class="connection-dot" aria-hidden="true"></span>
+          <span id="connection-label">连接中</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="shell">
+      <div class="page-heading">
+        <div>
+          <h1>课程同步</h1>
+          <p>选择课程，将 Blackboard 的课件与作业附件下载到本机。</p>
+        </div>
+        <button id="refresh-courses" type="button" class="button secondary" data-slot="button">
+          <span class="icon-refresh" aria-hidden="true"></span>刷新课程
+        </button>
+      </div>
+
+      <p id="notice" class="notice" role="status" hidden></p>
+
+      <div class="workspace-grid">
+        <section class="card courses-card" aria-labelledby="courses-title" data-slot="card">
+          <div class="card-heading">
+            <h2 id="courses-title">课程列表</h2>
+            <span id="course-total" class="quiet-number">—</span>
+          </div>
+          <div class="course-tools">
+            <div class="search-wrap">
+              <span class="icon-search" aria-hidden="true"></span>
+              <input id="course-search" aria-label="搜索课程" type="search"
+                     autocomplete="off" placeholder="搜索名称、课程代码或 ID" data-slot="input">
+            </div>
+            <span id="selection-count" class="selection-count" aria-live="polite">已选 0 门</span>
+          </div>
+          <table id="courses-table">
+            <thead>
+              <tr>
+                <th class="check-cell" scope="col">
+                  <input type="checkbox" id="select-visible" aria-label="选择当前显示的所有课程">
+                </th>
+                <th scope="col" class="code-cell">课程代码</th>
+                <th scope="col">课程名称</th>
+              </tr>
+            </thead>
+            <tbody id="course-rows"></tbody>
+          </table>
+          <div id="course-empty" class="empty-state" role="status">正在读取课程…</div>
+        </section>
+
+        <aside class="side" aria-label="同步设置与进度">
+          <section class="card sync-card" aria-labelledby="sync-title" data-slot="card">
+            <div class="card-heading">
+              <h2 id="sync-title">本次同步</h2>
+            </div>
+            <form id="sync-form" class="sync-form">
+              <div class="path-box">
+                <span class="icon-folder" aria-hidden="true"></span>
+                <div class="path-text">
+                  <span>下载目录</span>
+                  <code id="output-root">—</code>
+                </div>
+              </div>
+              <div class="strategy-field">
+                <label for="strategy">已有课程目录</label>
+                <select id="strategy" aria-describedby="strategy-description" data-slot="select">
+                  <option value="merge">增量补齐</option>
+                  <option value="skip">跳过整门课程</option>
+                  <option value="overwrite">覆盖并重新下载</option>
+                </select>
+                <p id="strategy-description">仅下载本地缺失的文件。</p>
+              </div>
+              <button id="start-download" class="button primary" type="submit" data-slot="button" disabled>
+                <span class="icon-download" aria-hidden="true"></span>
+                <span id="download-label">开始同步</span>
+              </button>
+            </form>
+          </section>
+
+          <section class="card progress-card" aria-labelledby="progress-title" data-slot="card">
+            <div class="card-heading">
+              <h2 id="progress-title">同步进度</h2>
+              <span id="job-status" class="job-status" data-state="idle" role="status">待开始</span>
+            </div>
+            <div class="progress-body">
+              <div class="progress-caption">
+                <label for="course-progress">已处理课程</label>
+                <span id="progress-count">0 / 0</span>
+              </div>
+              <progress id="course-progress" value="0" max="1"></progress>
+              <p id="current-course" class="current-course" hidden></p>
+              <dl class="file-counts">
+                <div><dt>已下载</dt><dd id="files-downloaded">0</dd></div>
+                <div><dt>已存在</dt><dd id="files-existing">0</dd></div>
+                <div><dt>未下载</dt><dd id="files-failed">0</dd></div>
+              </dl>
+              <p id="job-detail" class="job-detail" hidden></p>
+            </div>
+            <details id="activity" class="activity">
+              <summary>任务记录 <span id="activity-count">0</span></summary>
+              <ol id="event-list" class="event-list" aria-label="任务记录"></ol>
+              <p id="activity-empty" class="activity-empty">暂无记录</p>
+            </details>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <dialog id="overwrite-dialog" aria-labelledby="overwrite-title" aria-describedby="overwrite-text">
+      <form method="dialog" class="dialog-form">
+        <h2 id="overwrite-title">覆盖已有课件</h2>
+        <p id="overwrite-text"></p>
+        <div class="dialog-actions">
+          <button type="submit" class="button secondary" value="cancel" autofocus>取消</button>
+          <button type="submit" class="button destructive" value="overwrite">确认覆盖</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
